@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Final Eternal Diary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --ivory: #fdfaf1;
+            --charcoal: #0a0a0a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--charcoal); color: white; font-family: 'Playfair Display', serif; overflow: hidden; height: 100vh; width: 100vw; }
+
+        /* --- GLOBAL EMOJI RAIN --- */
+        .emoji-particle {
+            position: fixed; top: -50px; z-index: 9999; pointer-events: none;
+            animation: fallAnimation linear forwards;
+        }
+        @keyframes fallAnimation {
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- OVERLAY --- */
+        #entry-screen {
+            position: fixed; top:0; left:0; width:100%; height:100%; 
+            background: radial-gradient(circle, #222, #000);
+            z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        section { display: none; height: 100vh; width: 100%; padding: 20px; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        section.active { display: flex; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- RING LIGHT --- */
+        .ring-light {
+            width: 350px; height: 350px; border-radius: 50%; padding: 10px;
+            box-shadow: 0 0 80px #fff; border: 4px solid #fff; background: #000;
+        }
+        #video { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+        /* --- 3D DIARY LOGIC --- */
+        .book-wrapper { perspective: 2000px; width: 450px; height: 600px; margin-top: 20px; }
+        .book-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; }
+        
+        .diary-page {
+            position: absolute; width: 100%; height: 100%; background: var(--ivory);
+            padding: 30px; transform-origin: left center; transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            backface-visibility: hidden; color: #333; border: 1px solid #ccc;
+            box-shadow: inset 10px 0 30px rgba(0,0,0,0.1); border-radius: 0 15px 15px 0;
+            z-index: 1; display: block;
+        }
+        
+        .diary-page.flipped { transform: rotateY(-180deg); pointer-events: none; z-index: 0; }
+        .diary-page.top-page { z-index: 5; }
+
+        /* Stickers and Text */
+        .sticker-img {
+            width: 130px; height: 130px; border: 5px solid white;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.3); position: absolute;
+            cursor: pointer; object-fit: cover;
+        }
+        .diary-text {
+            margin-top: 180px; font-family: 'Dancing Script', cursive; font-size: 1.4rem;
+            line-height: 1.6; border-bottom: 1px solid #ccc; outline: none;
+        }
+
+        /* --- HANGING GALLERY --- */
+        .gallery-container { display: flex; gap: 30px; padding: 20px; overflow-x: auto; width: 100%; justify-content: center; }
+        .hanging-set { animation: sway 4s ease-in-out infinite; transform-origin: top; display: flex; flex-direction: column; align-items: center; }
+        .rope-line { width: 2px; height: 100px; background: var(--gold); position: relative; }
+        .rope-line::before { content: '📍'; position: absolute; top: -10px; left: -8px; }
+        .polaroid-box { background: white; padding: 10px 10px 30px 10px; box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
+        .polaroid-box img { width: 150px; height: 180px; object-fit: cover; }
+
+        @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+        .btn-main {
+            padding: 12px 30px; background: transparent; border: 2px solid var(--gold);
+            color: var(--gold); font-family: 'Cinzel Decorative'; cursor: pointer;
+            border-radius: 50px; transition: 0.3s; text-transform: uppercase; margin: 5px;
+        }
+        .btn-main:hover { background: var(--gold); color: #000; }
+    </style>
+</head>
+<body>
+
+    <div id="entry-screen">
+        <h1 style="color:var(--gold); font-family:'Cinzel Decorative'; margin-bottom: 20px;">Eternal Memories</h1>
+        <button class="btn-main" onclick="initExperience()">Enter Experience</button>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/04/And-So-It-Begins-Inspired-By-Rousseau.mp3" type="audio/mpeg">
+    </audio>
+
+    <section id="sec1" class="active">
+        <div class="ring-light" id="ring">
+            <video id="video" autoplay playsinline></video>
+        </div>
+        <div style="margin-top: 20px;">
+            <button class="btn-main" onclick="changeRing('#fff')">White</button>
+            <button class="btn-main" onclick="changeRing('#ffb6c1')">Pink</button>
+            <button class="btn-main" onclick="changeRing('#ffd700')">Gold</button>
+        </div>
+        <button id="capBtn" class="btn-main" onclick="takeSnapshot()">Capture Life</button>
+    </section>
+
+    <section id="sec2">
+        <div class="book-wrapper">
+            <div class="book-inner" id="mainBook">
+                <div class="diary-page top-page" id="page-0">
+                    <img id="snap-0" class="sticker-img" style="top:20px; left:30px; transform:rotate(-5deg);">
+                    <div class="diary-text" contenteditable="true">Our journey begins here...</div>
+                    <div style="position:absolute; bottom:10px; right:15px; font-size:12px; color:#aaa;">COVER</div>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 30px;">
+            <button class="btn-main" onclick="flipPrev()">← Previous</button>
+            <button class="btn-main" onclick="flipNext()">Next Page →</button>
+            <button class="btn-main" onclick="createNewPage()">Add New Page +</button>
+            <button class="btn-main" onclick="showSec(3)">Gallery</button>
+        </div>
+    </section>
+
+    <section id="sec3">
+        <div class="gallery-container" id="hangingWall"></div>
+        <input type="file" id="fileInput" hidden onchange="hangPhoto(event)">
+        <button class="btn-main" onclick="document.getElementById('fileInput').click()">Pin to String</button>
+        <button class="btn-main" onclick="showSec(2)">Back to Diary</button>
+    </section>
+
+    <script>
+        let audio = document.getElementById('bg-music');
+        let video = document.getElementById('video');
+        let currentIdx = 0;
+        const emojiList = ['🌸', '💖', '🌹', '✨', '🦋', '🧸'];
+
+        // 1. Initial Start
+        function initExperience() {
+            document.getElementById('entry-screen').style.display = 'none';
+            audio.play().catch(e => console.log("Audio ready"));
+            navigator.mediaDevices.getUserMedia({video: true}).then(s => video.srcObject = s);
+            setInterval(makeEmoji, 500); // Continuous Emoji Rain
+        }
+
+        // 2. Emoji Rain Function
+        function makeEmoji() {
+            const e = document.createElement('div');
+            e.className = 'emoji-particle';
+            e.innerText = emojiList[Math.floor(Math.random()*emojiList.length)];
+            e.style.left = Math.random() * 100 + 'vw';
+            e.style.fontSize = Math.random() * 20 + 20 + 'px';
+            e.style.animationDuration = Math.random() * 3 + 4 + 's';
+            document.body.appendChild(e);
+            setTimeout(() => e.remove(), 7000);
+        }
+
+        // 3. Ring Light
+        function changeRing(c) {
+            const ring = document.getElementById('ring');
+            ring.style.boxShadow = `0 0 80px ${c}`;
+            ring.style.borderColor = c;
+        }
+
+        function takeSnapshot() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            document.getElementById('snap-0').src = canvas.toDataURL();
+            document.getElementById('capBtn').innerText = "Add some new memories in ur diary";
+            document.getElementById('capBtn').onclick = () => showSec(2);
+        }
+
+        function showSec(n) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById('sec' + n).classList.add('active');
+        }
+
+        // 4. Diary Flip Logic (Bug Fixed)
+        function flipNext() {
+            const pages = document.querySelectorAll('.diary-page');
+            if (currentIdx < pages.length - 1) {
+                pages[currentIdx].classList.add('flipped');
+                pages[currentIdx].classList.remove('top-page');
+                currentIdx++;
+                pages[currentIdx].classList.add('top-page');
+            }
+        }
+
+        function flipPrev() {
+            const pages = document.querySelectorAll('.diary-page');
+            if (currentIdx > 0) {
+                pages[currentIdx].classList.remove('top-page');
+                currentIdx--;
+                pages[currentIdx].classList.remove('flipped');
+                pages[currentIdx].classList.add('top-page');
+            }
+        }
+
+        function createNewPage() {
+            const book = document.getElementById('mainBook');
+            const pageNum = document.querySelectorAll('.diary-page').length;
+            const newP = document.createElement('div');
+            newP.className = 'diary-page';
+            
+            // Random sticker position for this specific page
+            const t = Math.random() * 50 + 20;
+            const l = Math.random() * 150 + 20;
+            const r = Math.random() * 20 - 10;
+
+            newP.innerHTML = `
+                <input type="file" hidden onchange="this.nextElementSibling.src=URL.createObjectURL(this.files[0])">
+                <img class="sticker-img" src="https://via.placeholder.com/150?text=CLICK" 
+                     style="top:${t}px; left:${l}px; transform:rotate(${r}deg)"
+                     onclick="this.previousElementSibling.click()">
+                <div class="diary-text" contenteditable="true">Write your story...</div>
+                <div style="position:absolute; bottom:10px; right:15px; font-size:12px; color:#aaa;">PAGE ${pageNum}</div>
+            `;
+            book.appendChild(newP);
+            alert("Page " + pageNum + " added! Click 'Next Page' to see it.");
+        }
+
+        // 5. Hanging Photo
+        function hangPhoto(e) {
+            const wall = document.getElementById('hangingWall');
+            const div = document.createElement('div');
+            div.className = 'hanging-set';
+            div.innerHTML = `
+                <div class="rope-line"></div>
+                <div class="polaroid-box">
+                    <img src="${URL.createObjectURL(e.target.files[0])}">
+                    <p style="color:#333; font-family:'Dancing Script'; margin-top:5px; font-size:12px;">Memory...</p>
+                </div>
+            `;
+            wall.appendChild(div);
+        }
+    </script>
+</body>
+</html>
